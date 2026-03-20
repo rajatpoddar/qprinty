@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ezPrint — Cyber Cafe Print Manager</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="titlebar-drag"></div>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">🖨️</span>
+          <span class="logo-text">ezPrint</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="dashboard" id="nav-dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="queue" id="nav-queue">
+          <span class="nav-icon">📋</span>
+          <span>Print Queue</span>
+          <span class="badge" id="queue-badge" style="display:none">0</span>
+        </button>
+        <button class="nav-item" data-tab="settings" id="nav-settings">
+          <span class="nav-icon">⚙️</span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="connection-status" id="connection-status">
+          <span class="status-dot disconnected"></span>
+          <span>Disconnected</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Dashboard Tab -->
+      <section class="tab-content active" id="tab-dashboard">
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <p class="subtitle" id="cafe-name-display">My Cyber Cafe</p>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- QR Code Card -->
+          <div class="card qr-card" id="qr-card">
+            <div class="card-header">
+              <h2>📱 Scan to Print</h2>
+              <span class="chip chip-online" id="device-status-chip">Offline</span>
+            </div>
+            <div class="qr-container" id="qr-container">
+              <div class="qr-placeholder">
+                <span>Connecting to server...</span>
+              </div>
+            </div>
+            <div class="qr-info">
+              <p class="device-id" id="device-id-display">Device ID: —</p>
+              <p class="qr-instructions">Ask customers to scan this QR code to upload files for printing</p>
+            </div>
+          </div>
+
+          <!-- Stats Cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">📄</div>
+              <div class="stat-info">
+                <span class="stat-value" id="stat-total-jobs">0</span>
+                <span class="stat-label">Total Jobs Today</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">⏳</div>
+              <div class="stat-info">
+                <span class="stat-value" id="stat-pending-jobs">0</span>
+                <span class="stat-label">In Queue</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">✅</div>
+              <div class="stat-info">
+                <span class="stat-value" id="stat-completed-jobs">0</span>
+                <span class="stat-label">Completed</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🔌</div>
+              <div class="stat-info">
+                <span class="stat-value" id="stat-connection">—</span>
+                <span class="stat-label">Server Status</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Jobs -->
+        <div class="card" id="recent-jobs-card">
+          <div class="card-header">
+            <h2>Recent Print Jobs</h2>
+          </div>
+          <div class="jobs-list" id="recent-jobs-list">
+            <div class="empty-state">
+              <span class="empty-icon">📭</span>
+              <p>No print jobs yet. Waiting for uploads...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Queue Tab -->
+      <section class="tab-content" id="tab-queue">
+        <div class="page-header">
+          <h1>Print Queue</h1>
+          <p class="subtitle">Manage incoming print jobs</p>
+        </div>
+        <div class="card">
+          <div class="jobs-list" id="queue-jobs-list">
+            <div class="empty-state">
+              <span class="empty-icon">📭</span>
+              <p>No jobs in the queue</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Tab -->
+      <section class="tab-content" id="tab-settings">
+        <div class="page-header">
+          <h1>Settings</h1>
+          <p class="subtitle">Configure your print station</p>
+        </div>
+
+        <div class="settings-grid">
+          <div class="card settings-card">
+            <h3>🏪 Cafe Information</h3>
+            <div class="form-group">
+              <label for="cafe-name-input">Cafe Name</label>
+              <input type="text" id="cafe-name-input" placeholder="My Cyber Cafe" />
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <h3>🌐 Server Connection</h3>
+            <div class="form-group">
+              <label for="server-url-input">Server URL</label>
+              <input type="url" id="server-url-input" placeholder="http://localhost:3000" />
+            </div>
+            <button class="btn btn-primary" id="reconnect-btn">Reconnect</button>
+          </div>
+
+          <div class="card settings-card">
+            <h3>🖨️ Printer Configuration</h3>
+            <div class="form-group">
+              <label for="default-printer-select">Default Printer</label>
+              <select id="default-printer-select">
+                <option value="">System Default</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="color-printer-select">Color Printer</label>
+              <select id="color-printer-select">
+                <option value="">Same as Default</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="bw-printer-select">B/W Printer</label>
+              <select id="bw-printer-select">
+                <option value="">Same as Default</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary" id="refresh-printers-btn">Refresh Printers</button>
+          </div>
+
+          <div class="card settings-card">
+            <h3>💰 Pricing</h3>
+            <div class="form-group">
+              <label for="price-bw-input">Price per page (B/W) — ₹</label>
+              <input type="number" id="price-bw-input" min="0" step="0.5" value="2" />
+            </div>
+            <div class="form-group">
+              <label for="price-color-input">Price per page (Color) — ₹</label>
+              <input type="number" id="price-color-input" min="0" step="0.5" value="10" />
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <h3>🔑 Device Identity</h3>
+            <p class="setting-desc">Your unique device ID is used to identify this print station.</p>
+            <code class="device-code" id="settings-device-id">—</code>
+            <button class="btn btn-danger" id="reset-device-btn">Reset Device ID</button>
+            <p class="warning-text">⚠️ Resetting will generate a new QR code</p>
+          </div>
+        </div>
+
+        <div class="settings-actions">
+          <button class="btn btn-primary btn-lg" id="save-settings-btn">💾 Save Settings</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Print Job Popup Modal -->
+  <div class="modal-overlay" id="print-modal" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🖨️ New Print Job</h2>
+        <button class="modal-close" id="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-job-info">
+          <!-- Token Number Badge -->
+          <div class="modal-token-badge" id="modal-token-badge" style="display:none">
+            <span class="token-label">Token</span>
+            <span class="token-number" id="modal-token-number">#000</span>
+          </div>
+
+          <div class="modal-files" id="modal-files-list"></div>
+          <div class="form-group">
+            <label for="modal-copies">Number of Copies</label>
+            <input type="number" id="modal-copies" min="1" max="100" value="1" />
+          </div>
+          <div class="form-row">
+            <div class="form-group form-group-half">
+              <label for="modal-total-pages">Total Pages</label>
+              <input type="number" id="modal-total-pages" min="0" max="9999" value="0" placeholder="Enter pages" />
+            </div>
+            <div class="form-group form-group-half">
+              <label for="modal-print-type">Print Type</label>
+              <select id="modal-print-type">
+                <option value="bw">Black & White</option>
+                <option value="color">Color</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="modal-printer">Printer</label>
+            <select id="modal-printer">
+              <option value="">Default Printer</option>
+            </select>
+          </div>
+
+          <!-- Price Summary -->
+          <div class="price-summary" id="price-summary">
+            <div class="price-row">
+              <span>Pages</span>
+              <span id="price-pages">0</span>
+            </div>
+            <div class="price-row">
+              <span>Copies</span>
+              <span id="price-copies">1</span>
+            </div>
+            <div class="price-row">
+              <span>Rate</span>
+              <span id="price-rate">₹2/page</span>
+            </div>
+            <div class="price-divider"></div>
+            <div class="price-row price-total">
+              <span>Total Amount</span>
+              <span id="price-total">₹0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="modal-reject-btn">❌ Reject</button>
+        <button class="btn btn-primary btn-lg" id="modal-accept-btn">✅ Accept</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

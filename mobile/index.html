@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0a0f">
+  <meta name="description" content="Upload and print documents instantly at your nearest cyber cafe">
+  <title>ezPrint — Upload & Print</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <div class="brand">
+          <span class="brand-icon">🖨️</span>
+          <span class="brand-name">ezPrint</span>
+        </div>
+        <div class="device-badge" id="device-badge">
+          <span class="device-dot"></span>
+          <span id="device-status-text">Checking...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Upload Section -->
+    <section class="section upload-section" id="upload-section">
+      <div class="section-header">
+        <h1>Upload Your Files</h1>
+        <p>Drag & drop or tap to select files for printing</p>
+      </div>
+
+      <div class="upload-zone" id="upload-zone">
+        <div class="upload-zone-content">
+          <div class="upload-icon-wrapper">
+            <svg class="upload-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 4L20 20h8v16h8V20h8L32 4z" fill="currentColor" opacity="0.8"/>
+              <path d="M8 44v12a4 4 0 004 4h40a4 4 0 004-4V44" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>Drop files here</h3>
+          <p>or tap to browse</p>
+          <span class="upload-hint">PDF, DOC, DOCX, XLS, PPT, TXT, PNG, JPG — Max 20MB each</span>
+        </div>
+        <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.webp" hidden>
+      </div>
+
+      <!-- Selected Files List -->
+      <div class="files-preview" id="files-preview" style="display:none">
+        <div class="files-header">
+          <h3 id="files-count">0 files selected</h3>
+          <button class="btn-text" id="clear-files-btn">Clear All</button>
+        </div>
+        <div class="files-list" id="files-list"></div>
+        <button class="btn btn-primary btn-block" id="upload-btn">
+          <span class="btn-icon">📤</span>
+          <span>Upload & Print</span>
+        </button>
+      </div>
+
+      <!-- Upload Progress -->
+      <div class="upload-progress" id="upload-progress" style="display:none">
+        <div class="progress-ring-container">
+          <svg class="progress-ring" width="120" height="120">
+            <circle class="progress-ring-bg" cx="60" cy="60" r="52" stroke-width="8"/>
+            <circle class="progress-ring-fill" id="progress-circle" cx="60" cy="60" r="52" stroke-width="8"
+              stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+          </svg>
+          <span class="progress-text" id="progress-text">0%</span>
+        </div>
+        <p class="progress-label" id="progress-label">Uploading...</p>
+      </div>
+    </section>
+
+    <!-- Status Section -->
+    <section class="section status-section" id="status-section" style="display:none">
+      <div class="status-card">
+        <div class="status-header">
+          <h2>Print Status</h2>
+          <span class="job-id" id="status-job-id">Job: —</span>
+        </div>
+
+        <!-- Token Number Badge (prominent) -->
+        <div class="token-badge-container" id="token-badge-container" style="display:none">
+          <div class="mobile-token-badge">
+            <span class="mobile-token-label">Your Token</span>
+            <span class="mobile-token-number" id="status-token-number">#000</span>
+            <span class="mobile-token-hint">Show this number at the counter</span>
+          </div>
+        </div>
+
+        <!-- Progress Timeline -->
+        <div class="timeline" id="timeline">
+          <div class="timeline-item active" id="step-uploaded">
+            <div class="timeline-dot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <div class="timeline-content">
+              <h4>Uploaded</h4>
+              <p>Files received by server</p>
+            </div>
+          </div>
+          <div class="timeline-item" id="step-queued">
+            <div class="timeline-dot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <div class="timeline-content">
+              <h4>In Queue</h4>
+              <p id="queue-position-text">Waiting for operator</p>
+            </div>
+          </div>
+          <div class="timeline-item" id="step-printing">
+            <div class="timeline-dot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <div class="timeline-content">
+              <h4>Printing</h4>
+              <p>Document is being printed</p>
+            </div>
+          </div>
+          <div class="timeline-item" id="step-completed">
+            <div class="timeline-dot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <div class="timeline-content">
+              <h4>Completed</h4>
+              <p>Pick up your printout!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Message -->
+        <div class="status-message" id="status-message">
+          <div class="status-emoji" id="status-emoji">📄</div>
+          <p id="status-text">Your print job has been submitted!</p>
+        </div>
+
+        <!-- Price Display (shown after accepted) -->
+        <div class="mobile-price-display" id="mobile-price-display" style="display:none">
+          <div class="mobile-price-label">Total Amount</div>
+          <div class="mobile-price-value" id="mobile-price-value">₹0</div>
+          <div class="mobile-price-pages" id="mobile-price-pages">0 pages</div>
+        </div>
+
+        <!-- Files Info -->
+        <div class="status-files" id="status-files"></div>
+
+        <!-- Upload More Button -->
+        <button class="btn btn-secondary btn-block" id="upload-more-btn">
+          <span>📤</span> Upload More Files
+        </button>
+      </div>
+    </section>
+
+    <!-- Error Section -->
+    <div class="error-banner" id="error-banner" style="display:none">
+      <span class="error-icon">⚠️</span>
+      <span id="error-text">Something went wrong</span>
+      <button class="error-close" id="error-close">&times;</button>
+    </div>
+  </div>
+
+  <script src="js/upload.js"></script>
+  <script src="js/status.js"></script>
+</body>
+</html>

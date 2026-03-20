@@ -1,0 +1,27 @@
+version: '3.8'
+services:
+  ezprint-server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    image: poddarsolutions/ezprint-server:latest
+    container_name: ezprint-server
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - FRONTEND_URL=https://ezprint.poddarsolutions.com
+      - MONGODB_URI=${MONGODB_URI}
+      - AWS_REGION=auto
+      - AWS_ENDPOINT=${AWS_ENDPOINT}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - PUBLIC_S3_URL=${PUBLIC_S3_URL}
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
