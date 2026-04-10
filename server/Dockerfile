@@ -13,7 +13,7 @@ RUN npm install --production
 COPY . .
 
 # Expose port
-EXPOSE 3000
+EXPOSE 47821
 
 # Start server
 CMD ["npm", "start"]

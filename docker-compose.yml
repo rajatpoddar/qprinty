@@ -8,18 +8,31 @@ services:
     container_name: ezprint-server
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "47821:47821"
     environment:
       - NODE_ENV=production
-      - PORT=3000
-      - FRONTEND_URL=https://ezprint.poddarsolutions.com
-      - MONGODB_URI=${MONGODB_URI}
-      - AWS_REGION=auto
-      - AWS_ENDPOINT=${AWS_ENDPOINT}
-      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
-      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
-      - PUBLIC_S3_URL=${PUBLIC_S3_URL}
+      - PORT=47821
+      - FRONTEND_URL=${FRONTEND_URL}
+      - POCKETBASE_URL=${POCKETBASE_URL}
+      - POCKETBASE_ADMIN_EMAIL=${POCKETBASE_ADMIN_EMAIL}
+      - POCKETBASE_ADMIN_PASSWORD=${POCKETBASE_ADMIN_PASSWORD}
+      - ADMIN_SECRET=${ADMIN_SECRET}
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  ezprint-website:
+    build:
+      context: ./website
+      dockerfile: Dockerfile
+    container_name: ezprint-website
+    restart: unless-stopped
+    ports:
+      - "47822:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
     logging:
       driver: "json-file"
       options:

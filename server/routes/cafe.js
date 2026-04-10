@@ -1,146 +1,100 @@
 /**
  * Cafe Registration Routes
- * Handles cafe onboarding and profile management.
  */
 
 const express = require('express');
 const { v4: uuidv4 } = require('uuid');
-const Cafe = require('../models/Cafe');
+const { pb } = require('../config/pocketbase');
 
 const router = express.Router();
 
 /**
  * POST /api/cafe/register
- * Register a new cafe or return existing one.
- * Called on first launch of the Desktop app.
- *
- * Body: { cafeId?, name, ownerName, phone, email, address }
- * - If cafeId is provided, tries to find existing cafe (re-registration)
- * - If no cafeId, creates a new cafe with a generated ID
  */
 router.post('/register', async (req, res) => {
   try {
     const { cafeId, name, ownerName, phone, email, address } = req.body;
 
-    // If cafeId is provided, attempt to find existing cafe
     if (cafeId) {
-      const existing = await Cafe.findOne({ cafeId });
-      if (existing) {
+      try {
+        const existing = await pb.collection('cafes').getFirstListItem(`cafeId="${cafeId}"`);
         console.log(`☕ Cafe re-registered: ${existing.name} (${cafeId})`);
-        return res.json({
-          success: true,
-          cafe: existing,
-          isNew: false,
-          message: 'Welcome back!',
-        });
-      }
+        return res.json({ success: true, cafe: existing, isNew: false, message: 'Welcome back!' });
+      } catch { /* not found, create new */ }
     }
 
-    // Create new cafe
     const newCafeId = cafeId || uuidv4();
-    const cafe = new Cafe({
+    const cafe = await pb.collection('cafes').create({
       cafeId: newCafeId,
       name: name || 'My Cyber Cafe',
       ownerName: ownerName || '',
       phone: phone || '',
       email: email || '',
       address: address || '',
+      totalPrints: 0,
+      priceBW: 2.0,
+      priceColor: 10.0,
+      lastTokenDate: '',
+      lastTokenNumber: 0,
+      isActive: true,
     });
-
-    await cafe.save();
 
     console.log(`☕ New cafe registered: ${cafe.name} (${newCafeId})`);
-
-    res.status(201).json({
-      success: true,
-      cafe,
-      isNew: true,
-      message: 'Cafe registered successfully!',
-    });
+    res.status(201).json({ success: true, cafe, isNew: true, message: 'Cafe registered successfully!' });
   } catch (error) {
     console.error('Cafe registration error:', error.message);
-
-    if (error.code === 11000) {
-      // Duplicate key error
-      return res.status(409).json({
-        error: 'A cafe with this ID already exists.',
-      });
-    }
-
-    res.status(500).json({
-      error: 'Failed to register cafe. Please try again.',
-    });
+    res.status(500).json({ error: 'Failed to register cafe. Please try again.' });
   }
 });
 
 /**
  * GET /api/cafe/:cafeId
- * Get cafe details.
  */
 router.get('/:cafeId', async (req, res) => {
   try {
-    const cafe = await Cafe.findOne({ cafeId: req.params.cafeId });
-    if (!cafe) {
-      return res.status(404).json({ error: 'Cafe not found' });
-    }
+    const cafe = await pb.collection('cafes').getFirstListItem(`cafeId="${req.params.cafeId}"`);
     res.json({ success: true, cafe });
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch cafe details' });
+  } catch {
+    res.status(404).json({ error: 'Cafe not found' });
   }
 });
 
 /**
  * PUT /api/cafe/:cafeId
- * Update cafe settings (name, pricing, etc.).
  */
 router.put('/:cafeId', async (req, res) => {
   try {
-    const allowedUpdates = ['name', 'ownerName', 'phone', 'email', 'address', 'priceBW', 'priceColor'];
+    const allowed = ['name', 'ownerName', 'phone', 'email', 'address', 'priceBW', 'priceColor'];
     const updates = {};
-
-    for (const key of allowedUpdates) {
-      if (req.body[key] !== undefined) {
-        updates[key] = req.body[key];
-      }
+    for (const key of allowed) {
+      if (req.body[key] !== undefined) updates[key] = req.body[key];
     }
 
-    const cafe = await Cafe.findOneAndUpdate(
-      { cafeId: req.params.cafeId },
-      { $set: updates },
-      { new: true, runValidators: true }
-    );
-
-    if (!cafe) {
-      return res.status(404).json({ error: 'Cafe not found' });
-    }
-
+    const record = await pb.collection('cafes').getFirstListItem(`cafeId="${req.params.cafeId}"`);
+    const cafe = await pb.collection('cafes').update(record.id, updates);
     res.json({ success: true, cafe });
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to update cafe' });
+  } catch {
+    res.status(404).json({ error: 'Cafe not found' });
   }
 });
 
 /**
  * GET /api/cafe/:cafeId/stats
- * Get cafe statistics.
  */
 router.get('/:cafeId/stats', async (req, res) => {
   try {
-    const cafe = await Cafe.findOne({ cafeId: req.params.cafeId });
-    if (!cafe) {
-      return res.status(404).json({ error: 'Cafe not found' });
-    }
+    const cafe = await pb.collection('cafes').getFirstListItem(`cafeId="${req.params.cafeId}"`);
 
-    const Job = require('../models/Job');
     const today = new Date();
     today.setHours(0, 0, 0, 0);
+    const todayIso = today.toISOString().replace('T', ' ');
 
-    const [totalJobs, todayJobs, activeJobs] = await Promise.all([
-      Job.countDocuments({ cafeId: req.params.cafeId }),
-      Job.countDocuments({ cafeId: req.params.cafeId, createdAt: { $gte: today } }),
-      Job.countDocuments({
-        cafeId: req.params.cafeId,
-        status: { $in: ['queued', 'accepted', 'printing'] },
+    const [totalResult, todayResult, activeResult] = await Promise.all([
+      pb.collection('jobs').getList(1, 1, { filter: `cafeId="${req.params.cafeId}"`, fields: 'id' }),
+      pb.collection('jobs').getList(1, 1, { filter: `cafeId="${req.params.cafeId}" && created>="${todayIso}"`, fields: 'id' }),
+      pb.collection('jobs').getList(1, 1, {
+        filter: `cafeId="${req.params.cafeId}" && (status="queued" || status="accepted" || status="printing")`,
+        fields: 'id',
       }),
     ]);
 
@@ -148,14 +102,14 @@ router.get('/:cafeId/stats', async (req, res) => {
       success: true,
       stats: {
         totalPrints: cafe.totalPrints,
-        totalJobs,
-        todayJobs,
-        activeJobs,
+        totalJobs: totalResult.totalItems,
+        todayJobs: todayResult.totalItems,
+        activeJobs: activeResult.totalItems,
         lastTokenNumber: cafe.lastTokenNumber,
       },
     });
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch stats' });
+  } catch {
+    res.status(404).json({ error: 'Cafe not found' });
   }
 });
 
