@@ -41,6 +41,7 @@ router.post(
 
     try {
       const jobId = uuidv4();
+      
       const job = await createJob(deviceId, jobId, req.files);
       const position = await getQueuePosition(jobId);
 
@@ -141,7 +142,7 @@ router.get('/device/:deviceId/queue', async (req, res) => {
 
 /**
  * GET /api/download/:jobId/:fileIndex
- * Returns a PocketBase file URL for the desktop app to download.
+ * Proxies the file from PocketBase so the desktop app doesn't need auth.
  */
 router.get('/download/:jobId/:fileIndex', async (req, res) => {
   try {
@@ -156,16 +157,33 @@ router.get('/download/:jobId/:fileIndex', async (req, res) => {
     const file = job.files[fileIndex];
     const downloadUrl = getFileUrl(job._pbRecord, file.pbFile);
 
-    res.json({
-      success: true,
-      downloadUrl,
-      fileName: file.originalName,
-      size: file.size,
-      mimetype: file.mimetype,
-    });
+    if (!downloadUrl) {
+      return res.status(404).json({ error: 'File URL could not be generated' });
+    }
+
+    // Proxy the file through the server so the desktop doesn't need PocketBase auth
+    const { fetch } = require('undici');
+    const pbResponse = await fetch(downloadUrl);
+
+    if (!pbResponse.ok) {
+      console.error(`PocketBase file fetch failed: ${pbResponse.status} ${pbResponse.statusText} — ${downloadUrl}`);
+      return res.status(502).json({ error: `Failed to fetch file from storage: ${pbResponse.statusText}` });
+    }
+
+    res.setHeader('Content-Type', file.mimetype || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(file.originalName)}"`);
+    if (pbResponse.headers.get('content-length')) {
+      res.setHeader('Content-Length', pbResponse.headers.get('content-length'));
+    }
+
+    pbResponse.body.pipeTo(new WritableStream({
+      write(chunk) { res.write(chunk); },
+      close() { res.end(); },
+      abort(err) { console.error('Stream abort:', err); res.end(); },
+    }));
   } catch (error) {
-    console.error('Download URL error:', error.message);
-    res.status(500).json({ error: 'Failed to generate download link' });
+    console.error('Download proxy error:', error.message);
+    res.status(500).json({ error: 'Failed to download file' });
   }
 });
 

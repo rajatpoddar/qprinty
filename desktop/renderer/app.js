@@ -434,6 +434,9 @@
       : (parseFloat(config.priceBW) || 2);
     const totalPrice = totalPages * copies * rate;
 
+    console.log('Accepting job:', jobId);
+    console.log('Files to download:', currentModalJob.files);
+
     // Emit accepted with pricing data
     socket.emit('job:accepted', { jobId, copies, totalPages, totalPrice });
     updateLocalJobStatus(jobId, 'accepted');
@@ -445,19 +448,39 @@
       localJob.totalPrice = totalPrice;
     }
 
+    // Store reference before hiding modal (which sets currentModalJob to null)
+    const tokenNumber = currentModalJob.tokenNumber;
+    const filesToDownload = currentModalJob.files;
+    
     hidePrintModal();
-    showToast(`Job #${currentModalJob.tokenNumber || jobId.slice(0, 8)} accepted — ₹${totalPrice.toFixed(0)}`, 'success');
+    showToast(`Job #${tokenNumber || jobId.slice(0, 8)} accepted — downloading files...`, 'info');
 
     // Now print
     socket.emit('job:printing', { jobId });
     updateLocalJobStatus(jobId, 'printing');
 
     try {
+      // Download files first
+      console.log('Starting file download...');
+      showToast('Downloading files...', 'info');
+      const downloadedFiles = await downloadJobFiles(jobId, filesToDownload);
+      
+      console.log('Downloaded files:', downloadedFiles);
+      
+      if (!downloadedFiles || downloadedFiles.length === 0) {
+        throw new Error('Failed to download files');
+      }
+
+      showToast('Files downloaded, printing...', 'info');
+      console.log('Starting print with files:', downloadedFiles);
+      
       const result = await window.ezPrint.printFile({
-        files: currentModalJob.files,
+        files: downloadedFiles,
         copies,
         printer,
       });
+
+      console.log('Print result:', result);
 
       if (result.success) {
         socket.emit('job:completed', { jobId });
@@ -472,10 +495,65 @@
       }
     } catch (err) {
       console.error('Print error:', err);
-      showToast('Print error occurred', 'error');
+      console.error('Error stack:', err.stack);
+      showToast(`Print error: ${err.message}`, 'error');
       socket.emit('job:completed', { jobId });
       updateLocalJobStatus(jobId, 'completed');
     }
+  }
+
+  // Download files from server
+  async function downloadJobFiles(jobId, files) {
+    console.log(`Downloading ${files.length} files for job ${jobId}`);
+    const downloadedFiles = [];
+    
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      console.log(`Downloading file ${i}: ${file.name}`);
+      
+      try {
+        // Download file via server proxy (handles PocketBase auth internally)
+        const downloadEndpoint = `${config.serverUrl}/api/download/${jobId}/${i}`;
+        console.log('Downloading file from proxy:', downloadEndpoint);
+
+        const fileResponse = await fetch(downloadEndpoint);
+        console.log('File download response status:', fileResponse.status);
+
+        if (!fileResponse.ok) {
+          const errorText = await fileResponse.text();
+          console.error('Download error response:', errorText);
+          throw new Error(`Failed to download file: ${fileResponse.statusText}`);
+        }
+
+        const blob = await fileResponse.blob();
+        console.log('Downloaded blob size:', blob.size);
+        
+        const arrayBuffer = await blob.arrayBuffer();
+        console.log('Converted to array buffer, size:', arrayBuffer.byteLength);
+        
+        // Save to temp file
+        console.log('Saving to temp file...');
+        const tempPath = await window.ezPrint.saveTempFile({
+          name: file.name,
+          buffer: Array.from(new Uint8Array(arrayBuffer)),
+        });
+        console.log('Saved to temp file:', tempPath);
+
+        downloadedFiles.push({
+          name: file.name,
+          path: tempPath,
+          size: file.size,
+          mimetype: file.mimetype,
+        });
+      } catch (err) {
+        console.error(`Failed to download file ${file.name}:`, err);
+        console.error('Error details:', err.message, err.stack);
+        throw err;
+      }
+    }
+    
+    console.log('All files downloaded successfully:', downloadedFiles);
+    return downloadedFiles;
   }
 
   function rejectJob() {
@@ -741,3 +819,5 @@
   // ────── Start ──────
   document.addEventListener('DOMContentLoaded', init);
 })();
+
+

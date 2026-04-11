@@ -17,6 +17,12 @@ services:
       - POCKETBASE_ADMIN_EMAIL=${POCKETBASE_ADMIN_EMAIL}
       - POCKETBASE_ADMIN_PASSWORD=${POCKETBASE_ADMIN_PASSWORD}
       - ADMIN_SECRET=${ADMIN_SECRET}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:47821/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
     logging:
       driver: "json-file"
       options:

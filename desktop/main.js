@@ -170,6 +170,28 @@ ipcMain.handle('get-printers', async () => {
   }
 });
 
+// Save temp file from blob
+ipcMain.handle('save-temp-file', async (event, { name, buffer }) => {
+  try {
+    const os = require('os');
+    const crypto = require('crypto');
+    const tempDir = os.tmpdir();
+    const randomName = crypto.randomBytes(8).toString('hex');
+    const ext = path.extname(name);
+    const tempPath = path.join(tempDir, `ezprint_${randomName}${ext}`);
+    
+    // Convert array to buffer
+    const buf = Buffer.from(buffer);
+    fs.writeFileSync(tempPath, buf);
+    
+    console.log(`Saved temp file: ${tempPath} (${buf.length} bytes)`);
+    return tempPath;
+  } catch (error) {
+    console.error('Save temp file error:', error);
+    throw error;
+  }
+});
+
 // Print a file
 ipcMain.handle('print-file', async (event, jobData) => {
   try {

@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('ezPrint', {
 
   // Printing
   printFile: (jobData) => ipcRenderer.invoke('print-file', jobData),
+  saveTempFile: (data) => ipcRenderer.invoke('save-temp-file', data),
 
   // Print QR Poster
   printQrPoster: (data) => ipcRenderer.invoke('print-qr-poster', data),
