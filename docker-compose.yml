@@ -2,8 +2,8 @@ version: '3.8'
 services:
   ezprint-server:
     build:
-      context: ./server
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: server/Dockerfile
     image: poddarsolutions/ezprint-server:latest
     container_name: ezprint-server
     restart: unless-stopped

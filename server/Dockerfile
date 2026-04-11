@@ -1,19 +1,17 @@
-# Use official Node.js 18 Lightweight Image
-FROM node:18-alpine
+FROM node:20-alpine
 
-# Security: Don't run as root
-# Create app directory
 WORKDIR /usr/src/app
 
-# Install dependencies first (better Docker caching)
-COPY package*.json ./
+# Install server dependencies
+COPY server/package*.json ./
 RUN npm install --production
 
-# Bundle app source
-COPY . .
+# Copy server source
+COPY server/ .
 
-# Expose port
+# Copy mobile web app (served by the server at /m/)
+COPY mobile/ ../mobile/
+
 EXPOSE 47821
 
-# Start server
 CMD ["npm", "start"]
