@@ -63,7 +63,13 @@ async function createJob(cafeId, jobId, files) {
     fd.append('files', new File([f.buffer], f.originalname, { type: f.mimetype }));
   }
 
-  const record = await pb.collection('jobs').create(fd);
+  let record;
+  try {
+    record = await pb.collection('jobs').create(fd);
+  } catch (pbErr) {
+    console.error('PocketBase job create error:', JSON.stringify(pbErr?.data ?? pbErr?.message ?? String(pbErr)));
+    throw pbErr;
+  }
   return pbJobToObject(record);
 }
 
