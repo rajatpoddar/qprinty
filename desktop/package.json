@@ -27,8 +27,11 @@
       "shortcutName": "ezPrint",
       "createDesktopShortcut": true,
       "runAfterFinish": true,
-      "installerIcon": "assets/icon.ico",
       "artifactName": "ezPrint-Desktop-Setup.exe"
+    },
+    "publish": {
+      "provider": "github",
+      "releaseType": "release"
     }
   },
   "dependencies": {
