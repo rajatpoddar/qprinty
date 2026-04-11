@@ -3,9 +3,12 @@ export default function Footer() {
     <footer className="bg-slate-950 border-t border-slate-900 text-slate-400 py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-6">
         <div className="flex flex-col items-center gap-2">
-          <span className="text-2xl font-bold bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">
-            ezPrint
-          </span>
+          <div className="flex items-center gap-2">
+            <img src="/logo.png" alt="ezPrint" className="w-8 h-8 rounded-full" />
+            <span className="text-2xl font-bold bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">
+              ezPrint
+            </span>
+          </div>
           <span className="text-sm">© {new Date().getFullYear()} Poddar Solutions. All rights reserved.</span>
         </div>
         <div className="flex flex-wrap justify-center gap-6 md:gap-8">

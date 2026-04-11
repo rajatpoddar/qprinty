@@ -38,7 +38,10 @@ const io = new Server(server, {
 
 app.set('io', io);
 
-app.use('/m', express.static(path.join(__dirname, '..', 'mobile')));
+// Serve mobile web app
+const mobilePath = path.join(__dirname, '..', 'mobile');
+app.get('/m', (req, res) => res.redirect(301, '/m/'));
+app.use('/m', express.static(mobilePath, { index: 'index.html' }));
 
 app.use('/api/admin', adminRoutes);
 app.use('/api', uploadRoutes);

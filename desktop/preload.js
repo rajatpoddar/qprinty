@@ -20,6 +20,9 @@ contextBridge.exposeInMainWorld('ezPrint', {
   // Printing
   printFile: (jobData) => ipcRenderer.invoke('print-file', jobData),
 
+  // Print QR Poster
+  printQrPoster: (data) => ipcRenderer.invoke('print-qr-poster', data),
+
   // Event forwarding from main process
   onPrintJob: (callback) => {
     ipcRenderer.on('print-job', (event, data) => callback(data));

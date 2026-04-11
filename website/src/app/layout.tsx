@@ -10,6 +10,10 @@ const geistSans = Geist({
 export const metadata: Metadata = {
   title: "ezPrint — Cyber Cafe Print Manager",
   description: "Ditch the pen drives. Streamline your print queue with QR-based uploads and real-time job tracking.",
+  icons: {
+    icon: "/favicon.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

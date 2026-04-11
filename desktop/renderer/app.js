@@ -629,6 +629,22 @@
       connectToServer();
     });
 
+    // Print QR Poster
+    $('#print-qr-btn').addEventListener('click', async () => {
+      const qrImg = $('#qr-container img');
+      if (!qrImg) { showToast('QR not ready yet', 'error'); return; }
+      try {
+        await window.ezPrint.printQrPoster({
+          qrDataUrl: qrImg.src,
+          deviceId: config.deviceId,
+          cafeName: config.cafeName,
+          serverUrl: config.serverUrl,
+        });
+      } catch (err) {
+        showToast('Failed to print poster', 'error');
+      }
+    });
+
     $('#refresh-printers-btn').addEventListener('click', loadPrinters);
 
     $('#reset-device-btn').addEventListener('click', async () => {

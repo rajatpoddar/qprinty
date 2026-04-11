@@ -28,7 +28,7 @@ function getDeviceId() {
 
 // Get server URL from store or use default
 function getServerUrl() {
-  return store.get('serverUrl', 'http://localhost:3001');
+  return store.get('serverUrl', 'https://api.palojori.in');
 }
 
 function createWindow() {
@@ -252,6 +252,124 @@ ipcMain.handle('reset-device-id', () => {
   const newId = uuidv4();
   store.set('deviceId', newId);
   return { deviceId: newId };
+});
+
+// Print QR poster
+ipcMain.handle('print-qr-poster', async (event, { qrDataUrl, deviceId, cafeName, serverUrl }) => {
+  const posterWin = new BrowserWindow({
+    show: false,
+    width: 794,
+    height: 1123,
+    webPreferences: { contextIsolation: true },
+  });
+
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  @page { size: A4; margin: 0; }
+  body {
+    width: 794px; height: 1123px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #fff;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 40px;
+  }
+  .header { text-align: center; margin-bottom: 24px; }
+  .logo-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; }
+  .logo-text { font-size: 36px; font-weight: 800; color: #4f46e5; letter-spacing: -1px; }
+  .tagline { font-size: 14px; color: #64748b; font-weight: 500; }
+  .qr-box {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    border-radius: 24px; padding: 28px;
+    display: flex; flex-direction: column; align-items: center;
+    box-shadow: 0 20px 60px rgba(79,70,229,0.3);
+    margin-bottom: 28px;
+  }
+  .qr-box img { width: 260px; height: 260px; border-radius: 12px; background: white; padding: 8px; }
+  .scan-text { color: white; font-size: 18px; font-weight: 700; margin-top: 16px; letter-spacing: 0.5px; }
+  .scan-sub { color: rgba(255,255,255,0.8); font-size: 13px; margin-top: 4px; }
+  .steps {
+    width: 100%; background: #f8fafc; border-radius: 16px;
+    padding: 24px 28px; margin-bottom: 24px;
+    border: 1px solid #e2e8f0;
+  }
+  .steps-title { font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 16px; text-align: center; }
+  .step-row { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #4f46e5; color: white;
+    font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-text { font-size: 14px; color: #334155; font-weight: 500; }
+  .step-text strong { color: #1e293b; }
+  .cafe-info { text-align: center; }
+  .cafe-name { font-size: 20px; font-weight: 800; color: #1e293b; }
+  .cafe-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+  .divider { width: 60px; height: 3px; background: linear-gradient(90deg,#4f46e5,#7c3aed); border-radius: 2px; margin: 16px auto; }
+  .footer-note { font-size: 11px; color: #cbd5e1; text-align: center; margin-top: 20px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo-row">
+      <span class="logo-text">ezPrint</span>
+    </div>
+    <div class="tagline">Smart Cloud Printing for Cyber Cafes</div>
+  </div>
+
+  <div class="qr-box">
+    <img src="${qrDataUrl}" alt="QR Code" />
+    <div class="scan-text">📱 Scan to Upload & Print</div>
+    <div class="scan-sub">Use your phone camera — no app needed</div>
+  </div>
+
+  <div class="steps">
+    <div class="steps-title">How it works</div>
+    <div class="step-row">
+      <div class="step-num">1</div>
+      <div class="step-text"><strong>Scan</strong> the QR code with your phone camera</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">2</div>
+      <div class="step-text"><strong>Upload</strong> your files (PDF, Word, Images, etc.)</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">3</div>
+      <div class="step-text"><strong>Get a token number</strong> and track your print live</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">4</div>
+      <div class="step-text"><strong>Collect</strong> your printout when notified ✅</div>
+    </div>
+  </div>
+
+  <div class="cafe-info">
+    <div class="cafe-name">${cafeName || 'Cyber Cafe'}</div>
+    <div class="divider"></div>
+    <div class="cafe-sub">Powered by ezPrint · poddarsolutions.com</div>
+  </div>
+
+  <div class="footer-note">No pen drive needed · Files auto-deleted after printing · 100% secure</div>
+</body>
+</html>`;
+
+  posterWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+
+  await new Promise((resolve) => posterWin.webContents.on('did-finish-load', resolve));
+
+  await new Promise((resolve) => {
+    posterWin.webContents.print(
+      { silent: false, printBackground: true },
+      () => { posterWin.close(); resolve(); }
+    );
+  });
+
+  return { success: true };
 });
 
 // ────── App Lifecycle ──────
