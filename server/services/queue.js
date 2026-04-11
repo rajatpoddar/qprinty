@@ -14,45 +14,58 @@ const FILE_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
  * @param {Array} files - multer file objects (in memory)
  */
 async function createJob(cafeId, jobId, files) {
-  // Get token number from cafe
+  // Get token number from cafe, auto-create cafe if not registered yet
   let tokenNumber = '';
   try {
-    const cafe = await pb.collection('cafes').getFirstListItem(`cafeId="${cafeId}"`);
-    if (cafe) {
-      tokenNumber = await getNextToken(cafe);
+    let cafe = await pb.collection('cafes').getFirstListItem(`cafeId="${cafeId}"`).catch(() => null);
+    if (!cafe) {
+      cafe = await pb.collection('cafes').create({
+        cafeId,
+        name: 'My Cyber Cafe',
+        ownerName: '',
+        phone: '',
+        email: '',
+        address: '',
+        totalPrints: 0,
+        priceBW: 2.0,
+        priceColor: 10.0,
+        lastTokenDate: '',
+        lastTokenNumber: 0,
+        isActive: true,
+      });
+      console.log(`☕ Auto-registered cafe: ${cafeId}`);
     }
+    tokenNumber = await getNextToken(cafe);
   } catch (err) {
     console.error('Token generation error:', err.message);
   }
 
-  const expiresAt = new Date(Date.now() + FILE_EXPIRY_MS).toISOString();
+  const expiresAt = new Date(Date.now() + FILE_EXPIRY_MS).toISOString().replace('T', ' ');
 
-  // Build FormData for PocketBase file upload
-  const formData = new FormData();
-  formData.append('jobId', jobId);
-  formData.append('cafeId', cafeId);
-  formData.append('tokenNumber', tokenNumber);
-  formData.append('status', 'queued');
-  formData.append('copies', '1');
-  formData.append('totalPages', '0');
-  formData.append('totalPrice', '0');
-  formData.append('expiresAt', expiresAt);
-
-  // Store file metadata as JSON
   const fileMeta = files.map((f) => ({
     originalName: f.originalname,
     size: f.size,
     mimetype: f.mimetype,
   }));
-  formData.append('fileMeta', JSON.stringify(fileMeta));
 
-  // Attach actual files
+  // PocketBase Node SDK: use FormData from undici (bundled with Node 18+)
+  const { FormData, File } = await import('undici');
+  const fd = new FormData();
+  fd.append('jobId', jobId);
+  fd.append('cafeId', cafeId);
+  fd.append('tokenNumber', tokenNumber);
+  fd.append('status', 'queued');
+  fd.append('copies', '1');
+  fd.append('totalPages', '0');
+  fd.append('totalPrice', '0');
+  fd.append('expiresAt', expiresAt);
+  fd.append('fileMeta', JSON.stringify(fileMeta));
+
   for (const f of files) {
-    const blob = new Blob([f.buffer], { type: f.mimetype });
-    formData.append('files', blob, f.originalname);
+    fd.append('files', new File([f.buffer], f.originalname, { type: f.mimetype }));
   }
 
-  const record = await pb.collection('jobs').create(formData);
+  const record = await pb.collection('jobs').create(fd);
   return pbJobToObject(record);
 }
 

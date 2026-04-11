@@ -28,6 +28,7 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 app.use(express.json());
+app.set('trust proxy', 1); // trust Cloudflare / reverse proxy
 
 const io = new Server(server, {
   cors: corsOptions,
