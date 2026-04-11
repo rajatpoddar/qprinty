@@ -65,6 +65,22 @@ async function createJob(cafeId, jobId, files) {
     fd.append('files', new File([f.buffer], f.originalname, { type: f.mimetype }));
   }
 
+  // Build FormData using Node.js built-in globals (available in Node 18+)
+  const fd = new FormData();
+  fd.append('jobId', jobId);
+  fd.append('cafeId', cafeId);
+  fd.append('tokenNumber', tokenNumber);
+  fd.append('status', 'queued');
+  fd.append('copies', '1');
+  fd.append('totalPages', '0');
+  fd.append('totalPrice', '0');
+  fd.append('expiresAt', expiresAt);
+  fd.append('fileMeta', JSON.stringify(fileMeta));
+
+  for (const f of files) {
+    fd.append('files', new File([f.buffer], f.originalname, { type: f.mimetype }));
+  }
+
   const record = await pb.collection('jobs').create(fd);
   return pbJobToObject(record);
 }
