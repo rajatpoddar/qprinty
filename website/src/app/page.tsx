@@ -1,6 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
+import ScrollProgressBar from "@/components/ScrollProgressBar";
+import ScrollToTop from "@/components/ScrollToTop";
+import Footer from "@/components/Footer";
 
 export default function Home() {
   const fadeInUp = {
@@ -18,7 +21,9 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-indigo-500 selection:text-white overflow-x-hidden">
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-indigo-500 selection:text-white">
+      <ScrollProgressBar />
+      <ScrollToTop />
       {/* Header */}
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -34,7 +39,7 @@ export default function Home() {
             </nav>
             <div className="flex items-center">
               <a href="#get-started" className="bg-indigo-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">
-                Get Started
+                Download App
               </a>
             </div>
           </div>
@@ -331,13 +336,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA */}
+      {/* Download Section */}
       <section id="get-started" className="py-24 relative overflow-hidden">
         <div className="absolute inset-0 bg-indigo-900"></div>
         <div className="absolute inset-0 bg-gradient-to-r from-indigo-900 to-indigo-800 mix-blend-multiply"></div>
         <div className="absolute -top-40 -right-40 w-96 h-96 bg-purple-600 rounded-full blur-[100px] opacity-60"></div>
         <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-indigo-500 rounded-full blur-[100px] opacity-60"></div>
-        
+
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -346,9 +351,9 @@ export default function Home() {
             transition={{ duration: 0.5 }}
             className="inline-block mb-6 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-indigo-200 font-semibold tracking-wider text-sm uppercase"
           >
-            Join the Revolution
+            Get Started Today
           </motion.div>
-          <motion.h2 
+          <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -357,63 +362,59 @@ export default function Home() {
           >
             Ready to upgrade your print station?
           </motion.h2>
-          <motion.p 
+          <motion.p
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
             className="text-xl text-indigo-100/90 mb-10 max-w-2xl mx-auto leading-relaxed"
           >
-            Join the select cyber cafes that are saving time, increasing revenue, and delivering a truly modern experience to their customers.
+            Download the ezPrint desktop app for Windows and install it on your cafe PC. Free to use, no subscription required.
           </motion.p>
-          <motion.form 
+
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.3 }}
-            className="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto"
-            onSubmit={(e) => e.preventDefault()}
+            className="flex flex-col sm:flex-row gap-4 justify-center items-center"
           >
-            <input 
-              type="email" 
-              placeholder="Enter your email address" 
-              className="flex-1 px-6 py-4 rounded-full text-slate-900 focus:outline-none focus:ring-4 focus:ring-indigo-400/50 transition text-lg bg-white shadow-xl"
-              required
-            />
-            <button 
-              type="submit" 
-              className="px-8 py-4 bg-indigo-500 text-white rounded-full text-lg font-bold hover:bg-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-400/50 transition shadow-xl whitespace-nowrap"
+            <a
+              href="https://github.com/rajatpoddar/qprinty/releases/latest/download/ezPrint-Desktop-Setup.exe"
+              className="group flex items-center gap-3 px-8 py-4 bg-white text-indigo-700 rounded-full text-lg font-bold hover:bg-indigo-50 transition shadow-2xl shadow-indigo-900/40"
             >
-              Get Early Access
-            </button>
-          </motion.form>
-          <motion.p 
-             initial={{ opacity: 0 }}
-             whileInView={{ opacity: 1 }}
-             viewport={{ once: true }}
-             transition={{ delay: 0.6 }}
-             className="mt-8 text-sm text-indigo-300 font-medium tracking-wide uppercase"
+              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M17 12h-4V4h-2v8H7l5 5 5-5zm-9 6v2h8v-2H8z"/>
+              </svg>
+              Download for Windows
+              <span className="text-xs font-semibold bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full">.exe</span>
+            </a>
+            <a
+              href="https://github.com/rajatpoddar/qprinty/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-6 py-4 bg-white/10 text-white rounded-full text-base font-semibold border border-white/20 hover:bg-white/20 transition"
+            >
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+              </svg>
+              View all releases
+            </a>
+          </motion.div>
+
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.5 }}
+            className="mt-8 text-sm text-indigo-300 font-medium"
           >
-            Brought to you by Poddar Solutions
+            Windows 10/11 · 64-bit · Free &amp; Open Source · Brought to you by Poddar Solutions
           </motion.p>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-slate-950 border-t border-slate-900 text-slate-400 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-6">
-          <div className="flex flex-col items-center gap-2">
-            <span className="text-2xl font-bold bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">ezPrint</span>
-            <span className="text-sm">© {new Date().getFullYear()} Poddar Solutions. All rights reserved.</span>
-          </div>
-          <div className="flex flex-wrap justify-center gap-6 md:gap-8 mt-4">
-            <a href="#" className="hover:text-white transition font-medium">Privacy Policy</a>
-            <a href="#" className="hover:text-white transition font-medium">Terms of Service</a>
-            <a href="#" className="hover:text-white transition font-medium">Contact Us</a>
-            <a href="#" className="hover:text-white transition font-medium">Twitter</a>
-          </div>
-        </div>
-      </footer>
-    </main>
+      <Footer />
+    </div>
   );
 }

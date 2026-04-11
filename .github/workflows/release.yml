@@ -1,0 +1,49 @@
+name: Release Desktop App
+
+on:
+  push:
+    tags:
+      - "v*.*.*"   # triggers on tags like v1.0.0, v1.2.3
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm install
+
+      - name: Build Windows installer
+        working-directory: desktop
+        run: npm run build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload installer to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: desktop/dist/*.exe
+          generate_release_notes: true
+          name: "ezPrint Desktop ${{ github.ref_name }}"
+          body: |
+            ## ezPrint Desktop ${{ github.ref_name }}
+
+            ### Installation
+            1. Download `ezPrint-Desktop-Setup.exe` below
+            2. Run the installer
+            3. Launch ezPrint and enter your server URL
+
+            ### What's Changed
+            See commit history for full changelog.

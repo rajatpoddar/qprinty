@@ -26,7 +26,9 @@
       "allowToChangeInstallationDirectory": true,
       "shortcutName": "ezPrint",
       "createDesktopShortcut": true,
-      "runAfterFinish": true
+      "runAfterFinish": true,
+      "installerIcon": "assets/icon.ico",
+      "artifactName": "ezPrint-Desktop-Setup.exe"
     }
   },
   "dependencies": {
