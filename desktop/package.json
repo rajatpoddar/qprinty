@@ -3,6 +3,11 @@
   "version": "1.0.0",
   "description": "ezPrint Desktop App - Cyber Cafe Print Manager",
   "main": "main.js",
+  "author": "Poddar Solutions <hello@poddarsolutions.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rajatpoddar/qprinty.git"
+  },
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
